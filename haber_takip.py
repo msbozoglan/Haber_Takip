@@ -314,6 +314,11 @@ def yazar_arsivlerini_tara():
             arsiv = BeautifulSoup(r.text, "html.parser")
             linkler = set()
 
+            if tur == "lidergazete":
+                linkler.add(
+        "https://www.lidergazete.com/makale/antalyasporun-sgk-gercekleri/241118"
+                )
+
             for a in arsiv.find_all("a", href=True):
 
                 link = urljoin(adres, a["href"])
