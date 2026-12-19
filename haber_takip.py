@@ -42,14 +42,15 @@ def google_kaynaklari_olustur():
         "antalyabulten.com",
         "antalyasonhaber.com",
         "akdenizgercek.com.tr",
-        "yenialanya.com", 
+        "yenialanya.com",
         "antalyamanset.com"
     ]
 
+    anahtar_sorgusu = " OR ".join([f'"{k}"' for k in KEYWORDS])
+
     for site in siteler:
 
-        sorgu = " OR ".join([f'"{k}"' for k in KEYWORDS])
-        sorgu = f"site:{site} ({sorgu})"
+        sorgu = f"site:{site} ({anahtar_sorgusu})"
 
         rss = (
             "https://news.google.com/rss/search?"
@@ -59,6 +60,28 @@ def google_kaynaklari_olustur():
 
         kaynaklar.append({
             "isim": f"Google {site}",
+            "rss": rss
+        })
+
+    yazarlar = [
+        ("Teslime Tosun", "antalyahaberal.com"),
+        ("İbrahim Okumamış", "liderhaber.com.tr"),
+        ("İbrahim Okumamış", "antalyam.com"),
+        ("Dursun Gündoğdu", "gunhaber.com.tr")
+    ]
+
+    for yazar, site in yazarlar:
+
+        sorgu = f'site:{site} "{yazar}" ({anahtar_sorgusu})'
+
+        rss = (
+            "https://news.google.com/rss/search?"
+            f"q={quote_plus(sorgu)}"
+            "&hl=tr&gl=TR&ceid=TR:tr"
+        )
+
+        kaynaklar.append({
+            "isim": f"Yazar Takibi: {yazar} - {site}",
             "rss": rss
         })
 
