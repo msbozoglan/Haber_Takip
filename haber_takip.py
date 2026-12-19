@@ -132,7 +132,8 @@ def web_sitesi_tara(isim, url):
                 "/antalya-gunlugu/",
                 "/spor/",
                 "/gundem/",
-                "/ekonomi/"
+                "/ekonomi/", 
+                "/mobi/" 
             ]):
                 linkler.add(href)
 
