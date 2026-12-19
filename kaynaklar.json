@@ -75,6 +75,10 @@
 {
   "isim": "Antalya Haber Al",
   "rss": "https://www.antalyahaberal.com/rss/"
-}
+}, 
+{
+  "isim": "Lider Haber",
+  "rss": "https://www.liderhaber.com.tr/feed/"
+} 
 ]
 } 
