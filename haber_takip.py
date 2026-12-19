@@ -142,15 +142,15 @@ def web_sitesi_tara(isim, url):
                 )
             for link in list(linkler)[:300]:
 
-            if link in SENT:
-                continue
+                if link in SENT:
+                    continue
 
-            try:
-                sayfa = requests.get(
-                    link,
-                    headers={"User-Agent":"Mozilla/5.0"},
-                    timeout=15
-                )
+                try:
+                    sayfa = requests.get(
+                        link,
+                        headers={"User-Agent":"Mozilla/5.0"},
+                        timeout=15
+                    )
 
                 s = BeautifulSoup(sayfa.text,"html.parser")
 
