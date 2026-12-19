@@ -426,6 +426,8 @@ def haberleri_tara():
                 summary = item.get("summary", "").strip()
                 link = item.get("link", "").strip()
                 published = item.get("published", "")
+                if "Yazar Takibi" in kaynak["isim"]:
+                    print("🖊️ Yazar RSS sonucu:", title)
 
                 if not link:
                     continue
