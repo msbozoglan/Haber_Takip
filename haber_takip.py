@@ -162,25 +162,25 @@ def web_sitesi_tara(isim, url):
                     aciklama = s.find("meta", attrs={"name": "description"}).get("content", "")
 
                 # Haber metnini de al
-haber_metni = ""
+                haber_metni = ""
 
-for secici in [
-    "article",
-    ".entry-content",
-    ".post-content",
-    ".news-content",
-    ".haber-detay",
-    "main"
-]:
-    alan = s.select_one(secici)
+                for secici in [
+                    "article",
+                    ".entry-content",
+                    ".post-content",
+                    ".news-content",
+                    ".haber-detay",
+                    "main"
+                ]:
+                    alan = s.select_one(secici)
 
-    if alan:
-        haber_metni = alan.get_text(" ", strip=True)
+                    if alan:
+                        haber_metni = alan.get_text(" ", strip=True)
 
-        if haber_metni:
-            break
+                        if haber_metni:
+                            break
 
-metin = baslik + " " + aciklama + " " + haber_metni 
+                metin = baslik + " " + aciklama + " " + haber_metni 
 
                 # Aynı URL farklı şekilde gelirse tekrar gönderme
                 link_normal = link.rstrip("/").lower()
