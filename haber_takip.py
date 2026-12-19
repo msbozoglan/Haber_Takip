@@ -140,19 +140,20 @@ def web_sitesi_tara(isim, url):
                 linkler.add(
         "https://www.antalyahaberal.com/mobi/puf-noktasi-1673yy.htm"
                 )
-            for link in list(linkler)[:300]:
+            
+        for link in list(linkler)[:300]:
 
-                if link in SENT:
-                    continue
+            if link in SENT:
+                continue
 
-                try:
-                    sayfa = requests.get(
-                        link,
-                        headers={"User-Agent":"Mozilla/5.0"},
-                        timeout=15
-                    )
+            try:
+                sayfa = requests.get(
+                    link,
+                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=15
+                )
 
-                s = BeautifulSoup(sayfa.text,"html.parser")
+                s = BeautifulSoup(sayfa.text, "html.parser")
 
                 if s.title:
                     baslik = s.title.get_text(" ", strip=True)
@@ -161,8 +162,9 @@ def web_sitesi_tara(isim, url):
 
                 aciklama = ""
 
-                if s.find("meta", attrs={"name": "description"}):
-                    aciklama = s.find("meta", attrs={"name": "description"}).get("content", "")
+                meta = s.find("meta", attrs={"name": "description"})
+                if meta:
+                    aciklama = meta.get("content", "")
 
                 # Haber metnini de al
                 haber_metni = ""
@@ -179,11 +181,10 @@ def web_sitesi_tara(isim, url):
 
                     if alan:
                         haber_metni = alan.get_text(" ", strip=True)
-
                         if haber_metni:
                             break
 
-                metin = baslik + " " + aciklama + " " + haber_metni 
+                metin = baslik + " " + aciklama + " " + haber_metni
 
                 # Aynı URL farklı şekilde gelirse tekrar gönderme
                 link_normal = link.rstrip("/").lower()
@@ -196,25 +197,23 @@ def web_sitesi_tara(isim, url):
                 baslik_anahtari = haber_anahtari(baslik)
                 olay = olay_anahtari(baslik)
 
-                # Aynı olay farklı URL veya farklı başlıkla gelirse tekrar gönderme
                 if olay in SENT_EVENTS:
                     print("⛔ Daha önce gönderilmiş olay:", baslik)
                     continue
 
-                # Aynı başlık farklı URL ile gelirse tekrar gönderme
                 if baslik_anahtari in SENT_TITLES:
                     print("⛔ Daha önce gönderilmiş başlık:", baslik)
                     continue
 
                 if isim == "Antalya Manşet":
-                    kelime = antalya_manset_eslesen_kelime(baslik, aciklama)
+                    kelime = antalya_manset_eslesen_kelime(baslik, metin)
                 else:
                     kelime = eslesen_kelime(metin)
 
                 if not kelime:
                     continue
 
-                mesaj=f"""📰 WEB HABERİ
+                mesaj = f"""📰 WEB HABERİ
 
 🎯 {kelime}
 
@@ -225,27 +224,25 @@ def web_sitesi_tara(isim, url):
 🔗 {link}
 """
 
-                if haber_anahtari(baslik) in SENT_TITLES:
-                    continue
-
                 if telegram_gonder(mesaj):
                     print("Telegram'a gönderildi:", baslik)
 
                     SENT.add(link.rstrip("/"))
-                    SENT_TITLES.add(haber_anahtari(baslik))
+                    SENT_TITLES.add(baslik_anahtari)
                     SENT_EVENTS.add(olay)
 
                     print("✅ Olay kaydedildi:", olay)
-
                     bulunan += 1
 
-            except Exception:
-                pass
+            except Exception as e:
+                print("Haber kontrol hatası:", link, e)
+                continue
 
         print(f"{isim}: {bulunan} web haberi bulundu")
 
     except Exception as e:
-        print(e)
+        print("Site tarama hatası:", isim, e)
+
 
 def temizle(metin):
     metin = metin.lower()
