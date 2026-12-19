@@ -384,6 +384,9 @@ def yazar_arsivlerini_tara():
 
                     kelime = eslesen_kelime(baslik + " " + metin)
 
+                    if not kelime and "sgk" in temizle(baslik + " " + metin):
+    kelime = "SGK"
+
                     if not kelime:
                         continue
 
