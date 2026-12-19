@@ -263,6 +263,184 @@ def web_sitesi_tara(isim, url):
         print("Site tarama hatası:", isim, e)
 
 
+def yazar_arsivlerini_tara():
+
+    yazar_kaynaklari = [
+        (
+            "Teslime Tosun",
+            "Antalya Haber Al",
+            "https://www.antalyahaberal.com/teslime-tosun-1y.htm",
+            "teslime"
+        ),
+        (
+            "İbrahim Okumamış",
+            "Lider Haber",
+            "https://www.liderhaber.com.tr/ibrahim-okumamis",
+            "lider"
+        ),
+        (
+            "İbrahim Okumamış",
+            "Antalyam",
+            "https://antalyam.com/kategori/yazarlar",
+            "antalyam"
+        ),
+        (
+            "Dursun Gündoğdu",
+            "Gün Haber",
+            "https://www.gunhaber.com.tr/yazarlar/",
+            "gunhaber"
+        )
+    ]
+
+    print("\n===== DOĞRUDAN YAZAR TAKİBİ =====")
+
+    for yazar, site, adres, tur in yazar_kaynaklari:
+
+        print("\nYazar kontrol:", yazar, "-", site)
+
+        try:
+            r = requests.get(
+                adres,
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=20
+            )
+
+            arsiv = BeautifulSoup(r.text, "html.parser")
+            linkler = set()
+
+            for a in arsiv.find_all("a", href=True):
+
+                link = urljoin(adres, a["href"])
+
+                if tur == "teslime" and link.endswith("yy.htm"):
+                    linkler.add(link)
+
+                elif tur == "lider":
+                    parca = link.split(".tr/")[-1]
+
+                    if parca and "/" not in parca:
+                        linkler.add(link)
+
+                elif tur == "antalyam" and "/detay/" in link:
+                    linkler.add(link)
+
+                elif tur == "gunhaber" and "/yazar/" in link:
+                    linkler.add(link)
+
+            print("Bulunan yazı bağlantısı:", len(linkler))
+
+            for link in list(linkler)[:30]:
+
+                if link.rstrip("/") in {
+                    x.rstrip("/") for x in SENT
+                }:
+                    continue
+
+                try:
+                    sayfa = requests.get(
+                        link,
+                        headers={"User-Agent": "Mozilla/5.0"},
+                        timeout=15
+                    )
+
+                    soup = BeautifulSoup(
+                        sayfa.text,
+                        "html.parser"
+                    )
+
+                    h1 = soup.find("h1")
+
+                    if h1:
+                        baslik = h1.get_text(" ", strip=True)
+                    elif soup.title:
+                        baslik = soup.title.get_text(" ", strip=True)
+                    else:
+                        baslik = ""
+
+                    metin = soup.get_text(" ", strip=True)
+                    temiz_metin = temizle(metin)
+
+                    if temizle(yazar) not in temiz_metin[:3000]:
+                        continue
+
+                    tarih = re.search(
+                        r"\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b",
+                        metin[:3000]
+                    )
+
+                    if not tarih:
+                        print("Tarih bulunamadı:", baslik)
+                        continue
+
+                    yayin_tarihi = datetime.strptime(
+                        tarih.group(0),
+                        "%d.%m.%Y"
+                    ).replace(tzinfo=timezone.utc)
+
+                    if (
+                        datetime.now(timezone.utc) - yayin_tarihi
+                    ) > timedelta(hours=MAX_YAS_SAAT):
+                        continue
+
+                    kelime = eslesen_kelime(baslik + " " + metin)
+
+                    if not kelime:
+                        continue
+
+                    baslik_anahtari = haber_anahtari(baslik)
+                    olay = olay_anahtari(baslik)
+
+                    if baslik_anahtari in SENT_TITLES:
+                        continue
+
+                    if olay in SENT_EVENTS:
+                        continue
+
+                    mesaj = f"""📰 YENİ YAZAR HABERİ
+
+👤 Yazar: {yazar}
+
+🎯 SGK Anahtar Kelimesi:
+{kelime}
+
+📰 Başlık:
+{baslik}
+
+🏢 Kaynak:
+{site}
+
+🔗 Haber:
+{link}
+"""
+
+                    if telegram_gonder(mesaj):
+
+                        print("✅ Yazar haberi gönderildi:", baslik)
+
+                        SENT.add(link.rstrip("/"))
+                        SENT_TITLES.add(baslik_anahtari)
+                        SENT_EVENTS.add(olay)
+
+                except Exception as e:
+                    print("Yazar yazısı kontrol hatası:", link, e)
+
+        except Exception as e:
+            print("Yazar arşivi okunamadı:", yazar, e)
+
+    with open(SENT_FILE, "w", encoding="utf-8") as f:
+        for link in sorted(SENT):
+            f.write(link + "\n")
+
+    with open(TITLE_FILE, "w", encoding="utf-8") as f:
+        for title in sorted(SENT_TITLES):
+            f.write(title + "\n")
+
+    with open(EVENT_FILE, "w", encoding="utf-8") as f:
+        for olay in sorted(SENT_EVENTS):
+            f.write(olay + "\n")
+
+    print("\n===== YAZAR TAKİBİ TAMAMLANDI =====")
+
 def temizle(metin):
     metin = metin.lower()
 
