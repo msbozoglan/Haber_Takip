@@ -398,6 +398,14 @@ def haberleri_tara():
         "google_auto": google_kaynaklari_olustur()
     }
 
+    print("\n===== YAZAR TAKİBİ KAYNAKLARI =====")
+
+    for kaynak in tum_kaynaklar["google_auto"]:
+        if "Yazar Takibi" in kaynak["isim"]:
+            print("Yazar kaynağı:", kaynak["isim"])
+
+    print("==================================\n")
+
     for grup in tum_kaynaklar.values():
         for kaynak in grup:
 
