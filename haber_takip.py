@@ -711,7 +711,8 @@ def haberleri_tara():
     with open(TITLE_FILE, "w", encoding="utf-8") as f:
         for title in sorted(SENT_TITLES):
             f.write(title + "\n")
-            
+    print("\nYazar arşivleri taranıyor...\n")
+    yazar_arsivlerini_tara()        
     print("\nWeb siteleri taranıyor...\n")
 
     web_sitesi_tara("Lider Gazete", "https://www.lidergazete.com")
