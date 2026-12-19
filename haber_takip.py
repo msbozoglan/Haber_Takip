@@ -433,7 +433,41 @@ def haberleri_tara():
                     print("⛔ Eski haber:", title)
                     continue
 
-                text = f"{title} {summary}"
+                                # Haber metnini de kontrol et
+                haber_metni = ""
+
+                try:
+                    sayfa = requests.get(
+                        link,
+                        headers={"User-Agent": "Mozilla/5.0"},
+                        timeout=15
+                    )
+
+                    haber_soup = BeautifulSoup(
+                        sayfa.text,
+                        "html.parser"
+                    )
+
+                    for secici in [
+                        "article",
+                        ".entry-content",
+                        ".post-content",
+                        ".news-content",
+                        ".haber-detay",
+                        "main"
+                    ]:
+                        alan = haber_soup.select_one(secici)
+
+                        if alan:
+                            haber_metni = alan.get_text(" ", strip=True)
+
+                            if haber_metni:
+                                break
+
+                except Exception as e:
+                    print("Haber metni alınamadı:", e)
+
+                text = f"{title} {summary} {haber_metni}"
 
                 kelime = eslesen_kelime(text)
 
