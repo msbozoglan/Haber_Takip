@@ -285,6 +285,12 @@ def yazar_arsivlerini_tara():
             "antalyam"
         ),
         (
+            "İbrahim Okumamış",
+            "Lider Gazete",
+            "https://www.lidergazete.com/",
+            "lidergazete"
+        ),
+        (
             "Dursun Gündoğdu",
             "Gün Haber",
             "https://www.gunhaber.com.tr/yazarlar/",
@@ -322,6 +328,9 @@ def yazar_arsivlerini_tara():
                         linkler.add(link)
 
                 elif tur == "antalyam" and "/detay/" in link:
+                    linkler.add(link)
+              
+                elif tur == "lidergazete" and "/makale/" in link:
                     linkler.add(link)
 
                 elif tur == "gunhaber" and "/yazar/" in link:
