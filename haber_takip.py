@@ -161,7 +161,26 @@ def web_sitesi_tara(isim, url):
                 if s.find("meta", attrs={"name": "description"}):
                     aciklama = s.find("meta", attrs={"name": "description"}).get("content", "")
 
-                metin = baslik + " " + aciklama 
+                # Haber metnini de al
+haber_metni = ""
+
+for secici in [
+    "article",
+    ".entry-content",
+    ".post-content",
+    ".news-content",
+    ".haber-detay",
+    "main"
+]:
+    alan = s.select_one(secici)
+
+    if alan:
+        haber_metni = alan.get_text(" ", strip=True)
+
+        if haber_metni:
+            break
+
+metin = baslik + " " + aciklama + " " + haber_metni 
 
                 # Aynı URL farklı şekilde gelirse tekrar gönderme
                 link_normal = link.rstrip("/").lower()
