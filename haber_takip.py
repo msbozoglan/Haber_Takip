@@ -136,10 +136,10 @@ def web_sitesi_tara(isim, url):
                 "/mobi/" 
             ]):
                 linkler.add(href)
-        if "antalyahaberal.com" in url:
-    linkler.add(
+            if "antalyahaberal.com" in url:
+        linkler.add(
         "https://www.antalyahaberal.com/mobi/puf-noktasi-1673yy.htm"
-    )
+        )
         for link in list(linkler)[:300]:
 
             if link in SENT:
